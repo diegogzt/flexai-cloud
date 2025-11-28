@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  traefik:
+    image: traefik:v2.10
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      # - "--entrypoints.websecure.address=:443"
+      # - "--certificatesresolvers.myresolver.acme.tlschallenge=true"
+      # - "--certificatesresolvers.myresolver.acme.email=admin@aiflex.dev"
+      # - "--certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "8080:8080" # Dashboard
+      # - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik/letsencrypt:/letsencrypt"
+
+  # Example of a customer instance (managed by the Management App in production)
+  # customer-1:
+  #   image: diegogzt/flexai:latest
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.customer1.rule=Host(`customer1.aiflex.dev`)"
+  #     - "traefik.http.routers.customer1.entrypoints=web"
+  #   volumes:
+  #     - "./instances/customer1:/home/node/.n8n"
+  #   restart: always
+
+  # Management App (Placeholder)
+  # management:
+  #   build: ./management
+  #   labels:
+  #     - "traefik.enable=true"
+  #     - "traefik.http.routers.management.rule=Host(`app.aiflex.dev`)"
